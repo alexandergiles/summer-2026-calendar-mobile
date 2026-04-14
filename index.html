@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5f0">
+<title>Summer 2026 — Family Calendar</title>
+<style>
+:root {
+  --bg: #f7f5f0;
+  --surface: #fff;
+  --ink: #1a1a1a;
+  --muted: #6b6b6b;
+  --faint: #ddd;
+  --accent: #5b4fb8;
+
+  --c-trip: #AFA9EC;
+  --c-visit: #F0997B;
+  --c-music: #5DCAA5;
+  --c-school: #85B7EB;
+  --c-holiday: #B4B2A9;
+
+  --b-trip: #EEEDFE; --f-trip: #3C3489;
+  --b-visit: #FAECE7; --f-visit: #712B13;
+  --b-music: #E1F5EE; --f-music: #085041;
+  --b-school: #E6F1FB; --f-school: #0C447C;
+  --b-holiday: #F1EFE8; --f-holiday: #444441;
+
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
+.wrap-narrow { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+
+/* Header */
+header.title-block { text-align: center; padding: 32px 16px 8px; }
+.title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(44px, 10vw, 64px);
+  font-weight: 400;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.year {
+  font-family: Georgia, serif;
+  font-size: clamp(44px, 10vw, 64px);
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: -1px;
+  line-height: 1;
+}
+.range {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 18px 0 0;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 18px 16px 24px;
+  font-size: 13px;
+  color: #444;
+}
+.legend > div { display: flex; align-items: center; gap: 7px; }
+.legend .swatch {
+  display: inline-block;
+  width: 16px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* Month header — sticky */
+.month {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 18px 0 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 0.5px solid var(--faint);
+}
+.month-name {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  font-style: italic;
+  letter-spacing: -.5px;
+}
+.month-tag {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* Day rows */
+.days { list-style: none; padding: 0; margin: 0; }
+.day {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 0.5px solid var(--faint);
+}
+.day-date {
+  font-family: Georgia, serif;
+  line-height: 1.1;
+  color: var(--ink);
+  padding-top: 2px;
+}
+.day-date .dow {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-style: normal;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin-bottom: 2px;
+}
+.day-date .dn {
+  font-size: 28px;
+  font-style: italic;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.chip.trip    { background: var(--b-trip);    color: var(--f-trip); }
+.chip.visit   { background: var(--b-visit);   color: var(--f-visit); }
+.chip.music   { background: var(--b-music);   color: var(--f-music); }
+.chip.school  { background: var(--b-school);  color: var(--f-school); }
+.chip.holiday { background: var(--b-holiday); color: var(--f-holiday); }
+
+.chip.linked { cursor: pointer; transition: transform 0.08s ease; }
+.chip.linked:active { transform: scale(0.97); }
+
+/* Continuation indicator (inline, subtle) */
+.chip .dot-cont::before {
+  content: "· ";
+  opacity: 0.6;
+}
+
+/* Today highlight (reserved) */
+.day.today .day-date .dn { color: var(--accent); }
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .wrap-narrow { padding: 0 14px; }
+  .day { grid-template-columns: 48px 1fr; gap: 10px; padding: 12px 0; }
+  .day-date .dn { font-size: 24px; }
+  .chip { font-size: 13.5px; padding: 7px 12px; }
+  .month-name { font-size: 24px; }
+  .legend { gap: 8px 14px; font-size: 12.5px; }
+}
+
+/* Footer spacer */
+.foot {
+  padding: 48px 16px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+</style>
+</head>
+<body>
+
+<header class="title-block">
+  <div class="title">Summer</div>
+  <div class="year">2026</div>
+  <div class="range">May 22 — August 31</div>
+</header>
+
+<div class="legend wrap-narrow">
+  <div><span class="swatch" style="background:#AFA9EC"></span>Trips</div>
+  <div><span class="swatch" style="background:#F0997B"></span>Visitors</div>
+  <div><span class="swatch" style="background:#5DCAA5"></span>Music</div>
+  <div><span class="swatch" style="background:#85B7EB"></span>School</div>
+  <div><span class="swatch" style="background:#B4B2A9"></span>Holidays</div>
+</div>
+
+<main class="wrap-narrow" id="agenda"></main>
+
+<div class="foot">Summer 2026 · updated live</div>
+
+<script>
+// ---------- Data ----------
+// Categories: trip, visit, music, school, holiday
+// Spans: { label, from: "YYYY-MM-DD", to: "YYYY-MM-DD", kind, url? }
+// Singles: { date, label, kind, url? }
+const spans = [
+  { label: "Dufords visit · Viva Vienna", from: "2026-05-22", to: "2026-05-25", kind: "visit", url: "https://vivavienna.org/" },
+  { label: "Kyle's wedding · Buffalo, NY", from: "2026-06-04", to: "2026-06-07", kind: "trip", url: "https://www.zola.com/wedding/kyleandmekenna/event" },
+  { label: "Melissa visiting", from: "2026-06-11", to: "2026-06-14", kind: "visit" },
+  { label: "Family vacation · Belgium & Netherlands", from: "2026-06-21", to: "2026-06-30", kind: "trip", url: "https://alexandergiles.github.io/benelux-trip/" },
+  { label: "Lake weekend · Charlotte, NC", from: "2026-07-03", to: "2026-07-05", kind: "trip" },
+  { label: "Grassroots · Trumansburg, NY", from: "2026-07-15", to: "2026-07-19", kind: "trip", url: "https://www.grassrootsfest.org/" },
+  { label: "Gileses in Clayton", from: "2026-07-20", to: "2026-07-27", kind: "trip" },
+  { label: "Steve & Hannah visit", from: "2026-07-31", to: "2026-08-03", kind: "visit" },
+  { label: "Seattle · Becky & Jason wedding", from: "2026-08-14", to: "2026-08-16", kind: "trip", url: "https://www.zola.com/wedding/nissel-campos" },
+  { label: "Back to school", from: "2026-08-24", to: "2026-08-31", kind: "school" },
+];
+
+const singles = [
+  { date: "2026-05-23", label: "Sting · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/052126/" },
+  { date: "2026-05-25", label: "Memorial Day", kind: "holiday" },
+  { date: "2026-06-09", label: "John Prine · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/060926/" },
+  { date: "2026-06-11", label: "Ray Bull · Atlantis", kind: "music" },
+  { date: "2026-06-14", label: "Orville Peck · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/061426/" },
+  { date: "2026-06-17", label: "Last day of school", kind: "school" },
+  { date: "2026-06-19", label: "Juneteenth", kind: "holiday" },
+  { date: "2026-06-20", label: "Simon's birthday party", kind: "holiday" },
+  { date: "2026-06-25", label: "Simon's 7th birthday", kind: "holiday" },
+  { date: "2026-07-01", label: "Donato & Tuttle · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/070126/" },
+  { date: "2026-07-07", label: "Lizzo + NSO · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/070726/" },
+  { date: "2026-07-11", label: "NSO: Little Mermaid · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071126/" },
+  { date: "2026-07-16", label: "Alison Krauss · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071626/" },
+  { date: "2026-07-17", label: "Alison Krauss · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071626/" },
+  { date: "2026-07-19", label: "Phish · MPP", kind: "music" },
+  { date: "2026-07-22", label: "Tori Amos · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/072226/" },
+  { date: "2026-07-26", label: "Penelope's 3rd birthday", kind: "holiday" },
+  { date: "2026-07-29", label: "Gov't Mule · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/072926/" },
+  { date: "2026-07-30", label: "Jason Isbell · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/073026/" },
+  { date: "2026-08-01", label: "Steve & Hannah party", kind: "holiday" },
+  { date: "2026-08-10", label: "Steve & Hannah → Taiwan", kind: "holiday" },
+  { date: "2026-08-21", label: "Batiste + NSO · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082126/" },
+  { date: "2026-08-28", label: "TTB · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082826/" },
+  { date: "2026-08-29", label: "TTB · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082826/" },
+];
+
+const monthTags = { 8: "Goulds in Europe" };
+
+// ---------- Render ----------
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function parse(d) { const [y,m,day] = d.split("-").map(Number); return new Date(y, m-1, day); }
+function key(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+
+// Build a map: date -> [events]
+const dayMap = new Map();
+function addEvent(dateStr, ev) {
+  if (!dayMap.has(dateStr)) dayMap.set(dateStr, []);
+  dayMap.get(dateStr).push(ev);
+}
+
+// Expand spans into per-day events
+for (const s of spans) {
+  const start = parse(s.from);
+  const end = parse(s.to);
+  const d = new Date(start);
+  while (d <= end) {
+    const isFirst = key(d) === s.from;
+    addEvent(key(d), {
+      label: isFirst ? s.label : `${s.label} (cont.)`,
+      kind: s.kind,
+      url: s.url,
+      isSpan: true,
+      isFirst,
+    });
+    d.setDate(d.getDate() + 1);
+  }
+}
+for (const e of singles) addEvent(e.date, { ...e });
+
+// Sort days chronologically and group by month
+const sortedDates = [...dayMap.keys()].sort();
+
+const agendaEl = document.getElementById("agenda");
+let currentMonth = null;
+
+for (const dateStr of sortedDates) {
+  const d = parse(dateStr);
+  const monthIdx = d.getMonth();
+  if (monthIdx !== currentMonth) {
+    currentMonth = monthIdx;
+    const h = document.createElement("div");
+    h.className = "month";
+    h.innerHTML = `<span class="month-name">${MONTHS[monthIdx]}</span>${monthTags[monthIdx+1] ? `<span class="month-tag">${monthTags[monthIdx+1]}</span>` : ""}`;
+    agendaEl.appendChild(h);
+  }
+
+  const row = document.createElement("div");
+  row.className = "day";
+
+  const dateCell = document.createElement("div");
+  dateCell.className = "day-date";
+  dateCell.innerHTML = `<span class="dow">${DOW[d.getDay()]}</span><span class="dn">${d.getDate()}</span>`;
+  row.appendChild(dateCell);
+
+  const eventsCell = document.createElement("div");
+  eventsCell.className = "events";
+
+  for (const ev of dayMap.get(dateStr)) {
+    const label = ev.isSpan && !ev.isFirst ? `<span style="opacity:.7">↳</span> ${ev.label.replace(" (cont.)", "")}` : ev.label;
+    if (ev.url) {
+      const a = document.createElement("a");
+      a.className = `chip ${ev.kind} linked`;
+      a.href = ev.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = label;
+      eventsCell.appendChild(a);
+    } else {
+      const span = document.createElement("span");
+      span.className = `chip ${ev.kind}`;
+      span.innerHTML = label;
+      eventsCell.appendChild(span);
+    }
+  }
+
+  row.appendChild(eventsCell);
+  agendaEl.appendChild(row);
+}
+</script>
+
+</body>
+</html>
