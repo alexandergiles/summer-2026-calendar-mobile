@@ -11,48 +11,36 @@
   --surface: #fff;
   --ink: #1a1a1a;
   --muted: #6b6b6b;
-  --faint: #ddd;
-  --accent: #5b4fb8;
+  --faint: #e2e0da;
 
-  --c-trip: #AFA9EC;
-  --c-visit: #F0997B;
-  --c-music: #5DCAA5;
-  --c-school: #85B7EB;
-  --c-holiday: #B4B2A9;
-
-  --b-trip: #EEEDFE; --f-trip: #3C3489;
-  --b-visit: #FAECE7; --f-visit: #712B13;
+  --b-trip: #EEEDFE; --f-trip: #3C3489;    --w-trip: #FAF9FE;
+  --b-visit: #FAECE7; --f-visit: #712B13;  --w-visit: #FDF6F3;
   --b-music: #E1F5EE; --f-music: #085041;
-  --b-school: #E6F1FB; --f-school: #0C447C;
+  --b-school: #E6F1FB; --f-school: #0C447C; --w-school: #F3F8FD;
   --b-holiday: #F1EFE8; --f-holiday: #444441;
-
-  --radius: 14px;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 1.45;
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
 }
 
-.wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; }
-.wrap-narrow { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 12px; }
 
 /* Header */
-header.title-block { text-align: center; padding: 32px 16px 8px; }
+header.title-block { text-align: center; padding: 28px 16px 8px; }
 .title {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(44px, 10vw, 64px);
+  font-size: clamp(40px, 9vw, 60px);
   font-weight: 400;
   letter-spacing: -1px;
   line-height: 1;
 }
 .year {
   font-family: Georgia, serif;
-  font-size: clamp(44px, 10vw, 64px);
+  font-size: clamp(40px, 9vw, 60px);
   font-style: italic;
   color: var(--muted);
   letter-spacing: -1px;
@@ -63,7 +51,7 @@ header.title-block { text-align: center; padding: 32px 16px 8px; }
   color: var(--muted);
   letter-spacing: 2px;
   text-transform: uppercase;
-  margin: 18px 0 0;
+  margin: 16px 0 0;
 }
 
 /* Legend */
@@ -71,125 +59,155 @@ header.title-block { text-align: center; padding: 32px 16px 8px; }
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px 16px;
-  padding: 18px 16px 24px;
-  font-size: 13px;
+  gap: 8px 14px;
+  padding: 16px 16px 20px;
+  font-size: 12px;
   color: #444;
 }
-.legend > div { display: flex; align-items: center; gap: 7px; }
+.legend > div { display: flex; align-items: center; gap: 6px; }
 .legend .swatch {
   display: inline-block;
-  width: 16px;
-  height: 10px;
-  border-radius: 3px;
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
 }
 
-/* Month header — sticky */
-.month {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--bg);
-  padding: 18px 0 8px;
+/* Month section */
+.month-section { margin: 12px 0 28px; }
+
+.month-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
+  padding: 14px 4px 10px;
   border-bottom: 0.5px solid var(--faint);
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 5;
 }
 .month-name {
   font-family: Georgia, serif;
-  font-size: 28px;
+  font-size: clamp(24px, 5vw, 32px);
   font-style: italic;
   letter-spacing: -.5px;
 }
 .month-tag {
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--muted);
   letter-spacing: 1.5px;
   text-transform: uppercase;
 }
 
-/* Day rows */
-.days { list-style: none; padding: 0; margin: 0; }
-.day {
+/* Weekday header row */
+.dow-row {
   display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 12px;
-  padding: 14px 0;
-  border-bottom: 0.5px solid var(--faint);
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+  margin-bottom: 4px;
 }
-.day-date {
+.dow-cell {
   font-family: Georgia, serif;
-  line-height: 1.1;
-  color: var(--ink);
-  padding-top: 2px;
-}
-.day-date .dow {
-  display: block;
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  font-style: normal;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  margin-bottom: 2px;
-}
-.day-date .dn {
-  font-size: 28px;
+  font-size: 10px;
   font-style: italic;
+  color: var(--muted);
+  padding: 2px 6px;
+  text-align: left;
 }
 
-.events {
+/* Calendar grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  background: var(--faint);
+  border: 0.5px solid var(--faint);
+}
+
+.cell {
+  background: var(--surface);
+  min-height: 88px;
+  padding: 5px 6px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  align-items: flex-start;
-  min-width: 0;
+  gap: 3px;
+}
+.cell.blank { background: transparent; }
+
+.cell .dn {
+  font-family: Georgia, serif;
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 2px;
 }
 
+/* Event chip (single-day or visible label segment of span) */
 .chip {
-  display: inline-block;
-  max-width: 100%;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 500;
+  display: block;
+  padding: 3px 7px;
+  font-size: 10.5px;
   line-height: 1.25;
+  font-weight: 500;
+  border-radius: 999px;
+  color: inherit;
   text-decoration: none;
-  white-space: normal;
-  overflow-wrap: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
+
 .chip.trip    { background: var(--b-trip);    color: var(--f-trip); }
 .chip.visit   { background: var(--b-visit);   color: var(--f-visit); }
 .chip.music   { background: var(--b-music);   color: var(--f-music); }
 .chip.school  { background: var(--b-school);  color: var(--f-school); }
 .chip.holiday { background: var(--b-holiday); color: var(--f-holiday); }
 
-.chip.linked { cursor: pointer; transition: transform 0.08s ease; }
-.chip.linked:active { transform: scale(0.97); }
+/* Continuation chip — a thin bar showing the trip continues through this day */
+.bar-cont {
+  display: block;
+  height: 6px;
+  border-radius: 0;
+  margin: 0 -6px;
+}
+.bar-cont.first { border-top-left-radius: 999px; border-bottom-left-radius: 999px; margin-left: 0; }
+.bar-cont.last  { border-top-right-radius: 999px; border-bottom-right-radius: 999px; margin-right: 0; }
+.bar-cont.trip    { background: var(--b-trip); }
+.bar-cont.visit   { background: var(--b-visit); }
+.bar-cont.music   { background: var(--b-music); }
+.bar-cont.school  { background: var(--b-school); }
+.bar-cont.holiday { background: var(--b-holiday); }
 
-/* Continuation indicator (inline, subtle) */
-.chip .dot-cont::before {
-  content: "· ";
-  opacity: 0.6;
+/* Cell wash — faint tint for multi-day events */
+.cell.wash-trip    { background: var(--w-trip); }
+.cell.wash-visit   { background: var(--w-visit); }
+.cell.wash-school  { background: var(--w-school); }
+
+.chip.linked { cursor: pointer; transition: transform 0.08s; }
+.chip.linked:active { transform: scale(0.96); }
+
+/* Mobile — tighter grid */
+@media (max-width: 640px) {
+  .wrap { padding: 0 8px; }
+  .cell { min-height: 74px; padding: 4px 5px; gap: 2px; }
+  .cell .dn { font-size: 12.5px; }
+  .chip { font-size: 9.5px; padding: 2px 6px; }
+  .bar-cont { margin: 0 -5px; height: 5px; }
+  .dow-cell { font-size: 9px; padding: 2px 4px; }
 }
 
-/* Today highlight (reserved) */
-.day.today .day-date .dn { color: var(--accent); }
-
-/* Mobile adjustments */
-@media (max-width: 480px) {
-  .wrap-narrow { padding: 0 14px; }
-  .day { grid-template-columns: 48px 1fr; gap: 10px; padding: 12px 0; }
-  .day-date .dn { font-size: 24px; }
-  .chip { font-size: 13.5px; padding: 7px 12px; }
-  .month-name { font-size: 24px; }
-  .legend { gap: 8px 14px; font-size: 12.5px; }
+@media (max-width: 440px) {
+  .cell { min-height: 68px; padding: 3px 4px; }
+  .cell .dn { font-size: 11.5px; }
+  .chip { font-size: 9px; padding: 2px 5px; }
+  .bar-cont { margin: 0 -4px; height: 4px; }
 }
 
-/* Footer spacer */
 .foot {
-  padding: 48px 16px;
+  padding: 32px 16px 48px;
   text-align: center;
   font-size: 11px;
   color: var(--muted);
@@ -206,7 +224,7 @@ header.title-block { text-align: center; padding: 32px 16px 8px; }
   <div class="range">May 22 — August 31</div>
 </header>
 
-<div class="legend wrap-narrow">
+<div class="legend wrap">
   <div><span class="swatch" style="background:#AFA9EC"></span>Trips</div>
   <div><span class="swatch" style="background:#F0997B"></span>Visitors</div>
   <div><span class="swatch" style="background:#5DCAA5"></span>Music</div>
@@ -214,15 +232,12 @@ header.title-block { text-align: center; padding: 32px 16px 8px; }
   <div><span class="swatch" style="background:#B4B2A9"></span>Holidays</div>
 </div>
 
-<main class="wrap-narrow" id="agenda"></main>
+<main class="wrap" id="calendar"></main>
 
 <div class="foot">Summer 2026 · updated live</div>
 
 <script>
 // ---------- Data ----------
-// Categories: trip, visit, music, school, holiday
-// Spans: { label, from: "YYYY-MM-DD", to: "YYYY-MM-DD", kind, url? }
-// Singles: { date, label, kind, url? }
 const spans = [
   { label: "Dufords visit · Viva Vienna", from: "2026-05-22", to: "2026-05-25", kind: "visit", url: "https://vivavienna.org/" },
   { label: "Kyle's wedding · Buffalo, NY", from: "2026-06-04", to: "2026-06-07", kind: "trip", url: "https://www.zola.com/wedding/kyleandmekenna/event" },
@@ -263,89 +278,123 @@ const singles = [
   { date: "2026-08-29", label: "TTB · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082826/" },
 ];
 
-const monthTags = { 8: "Goulds in Europe" };
+const months = [
+  { year: 2026, month: 5, name: "May",    range: [22, 31], tag: "final week" },
+  { year: 2026, month: 6, name: "June",   range: [1, 30] },
+  { year: 2026, month: 7, name: "July",   range: [1, 31] },
+  { year: 2026, month: 8, name: "August", range: [1, 31], tag: "Goulds in Europe" },
+];
 
-// ---------- Render ----------
-const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOW_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 
-function parse(d) { const [y,m,day] = d.split("-").map(Number); return new Date(y, m-1, day); }
-function key(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+// ---------- Rendering helpers ----------
+function parseISO(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
+function iso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function dateInRange(dateStr, fromStr, toStr) { return dateStr >= fromStr && dateStr <= toStr; }
 
-// Build a map: date -> [events]
-const dayMap = new Map();
-function addEvent(dateStr, ev) {
-  if (!dayMap.has(dateStr)) dayMap.set(dateStr, []);
-  dayMap.get(dateStr).push(ev);
-}
+const root = document.getElementById("calendar");
 
-// Expand spans into per-day events
-for (const s of spans) {
-  const start = parse(s.from);
-  const end = parse(s.to);
-  const d = new Date(start);
-  while (d <= end) {
-    const isFirst = key(d) === s.from;
-    addEvent(key(d), {
-      label: isFirst ? s.label : `${s.label} (cont.)`,
-      kind: s.kind,
-      url: s.url,
-      isSpan: true,
-      isFirst,
-    });
-    d.setDate(d.getDate() + 1);
+for (const m of months) {
+  const section = document.createElement("section");
+  section.className = "month-section";
+
+  // Header
+  const head = document.createElement("div");
+  head.className = "month-head";
+  head.innerHTML = `<span class="month-name">${m.name}</span>${m.tag ? `<span class="month-tag">${m.tag}</span>` : ""}`;
+  section.appendChild(head);
+
+  // Weekday header row
+  const dowRow = document.createElement("div");
+  dowRow.className = "dow-row";
+  for (const d of DOW_NAMES) {
+    const c = document.createElement("div");
+    c.className = "dow-cell";
+    c.textContent = d;
+    dowRow.appendChild(c);
   }
-}
-for (const e of singles) addEvent(e.date, { ...e });
+  section.appendChild(dowRow);
 
-// Sort days chronologically and group by month
-const sortedDates = [...dayMap.keys()].sort();
+  // Grid
+  const grid = document.createElement("div");
+  grid.className = "grid";
 
-const agendaEl = document.getElementById("agenda");
-let currentMonth = null;
+  const first = new Date(m.year, m.month - 1, m.range[0]);
+  const last  = new Date(m.year, m.month - 1, m.range[1]);
+  const firstDow = first.getDay();
 
-for (const dateStr of sortedDates) {
-  const d = parse(dateStr);
-  const monthIdx = d.getMonth();
-  if (monthIdx !== currentMonth) {
-    currentMonth = monthIdx;
-    const h = document.createElement("div");
-    h.className = "month";
-    h.innerHTML = `<span class="month-name">${MONTHS[monthIdx]}</span>${monthTags[monthIdx+1] ? `<span class="month-tag">${monthTags[monthIdx+1]}</span>` : ""}`;
-    agendaEl.appendChild(h);
+  // Prefix blank cells to align first day to its weekday column
+  for (let i = 0; i < firstDow; i++) {
+    const blank = document.createElement("div");
+    blank.className = "cell blank";
+    grid.appendChild(blank);
   }
 
-  const row = document.createElement("div");
-  row.className = "day";
+  // Day cells
+  for (let d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    const dateStr = iso(d);
 
-  const dateCell = document.createElement("div");
-  dateCell.className = "day-date";
-  dateCell.innerHTML = `<span class="dow">${DOW[d.getDay()]}</span><span class="dn">${d.getDate()}</span>`;
-  row.appendChild(dateCell);
-
-  const eventsCell = document.createElement("div");
-  eventsCell.className = "events";
-
-  for (const ev of dayMap.get(dateStr)) {
-    const label = ev.isSpan && !ev.isFirst ? `<span style="opacity:.7">↳</span> ${ev.label.replace(" (cont.)", "")}` : ev.label;
-    if (ev.url) {
-      const a = document.createElement("a");
-      a.className = `chip ${ev.kind} linked`;
-      a.href = ev.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.innerHTML = label;
-      eventsCell.appendChild(a);
-    } else {
-      const span = document.createElement("span");
-      span.className = `chip ${ev.kind}`;
-      span.innerHTML = label;
-      eventsCell.appendChild(span);
+    // Find spans on this day
+    const activeSpans = spans.filter(s => dateInRange(dateStr, s.from, s.to));
+    // Apply wash for first active span
+    if (activeSpans.length > 0) {
+      const primary = activeSpans[0];
+      if (primary.kind === "trip" || primary.kind === "visit" || primary.kind === "school") {
+        cell.classList.add(`wash-${primary.kind}`);
+      }
     }
+
+    // Day number
+    const dn = document.createElement("div");
+    dn.className = "dn";
+    dn.textContent = d.getDate();
+    cell.appendChild(dn);
+
+    // Render spans — full label on first day / first day of week; continuation bar otherwise
+    for (const s of activeSpans) {
+      const isFirstOfSpan = dateStr === s.from;
+      const isFirstOfWeek = d.getDay() === 0;
+      if (isFirstOfSpan || isFirstOfWeek) {
+        const chip = makeChip(s.label, s.kind, s.url);
+        cell.appendChild(chip);
+      } else {
+        const bar = document.createElement("div");
+        bar.className = `bar-cont ${s.kind}`;
+        // mark the last day of span for rounded end
+        if (dateStr === s.to) bar.classList.add("last");
+        cell.appendChild(bar);
+      }
+    }
+
+    // Single events for this day
+    const todays = singles.filter(e => e.date === dateStr);
+    for (const ev of todays) {
+      cell.appendChild(makeChip(ev.label, ev.kind, ev.url));
+    }
+
+    grid.appendChild(cell);
   }
 
-  row.appendChild(eventsCell);
-  agendaEl.appendChild(row);
+  section.appendChild(grid);
+  root.appendChild(section);
+}
+
+function makeChip(label, kind, url) {
+  if (url) {
+    const a = document.createElement("a");
+    a.className = `chip ${kind} linked`;
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = label;
+    return a;
+  }
+  const s = document.createElement("span");
+  s.className = `chip ${kind}`;
+  s.textContent = label;
+  return s;
 }
 </script>
 
