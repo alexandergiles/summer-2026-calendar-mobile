@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f0">
-<title>Summer 2026 — Family Calendar</title>
+<title>Fall 2026 — Family Calendar</title>
 <style>
 :root {
   --bg: #f7f5f0;
@@ -18,6 +18,9 @@
   --b-music: #E1F5EE; --f-music: #085041;
   --b-school: #E6F1FB; --f-school: #0C447C; --w-school: #F3F8FD;
   --b-holiday: #F1EFE8; --f-holiday: #444441;
+  --b-simon: #FFF3CC; --f-simon: #7A5B00; --w-simon: #FFFBEF;
+  --b-penelope: #FBE4EE; --f-penelope: #7A1F52; --w-penelope: #FEF6FA;
+  --b-noschool: #F5E4E0; --f-noschool: #7A2E1A; --w-noschool: #FBF1EE;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -165,11 +168,14 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .chip.music   { background: var(--b-music);   color: var(--f-music); }
 .chip.school  { background: var(--b-school);  color: var(--f-school); }
 .chip.holiday { background: var(--b-holiday); color: var(--f-holiday); }
+.chip.simon   { background: var(--b-simon);   color: var(--f-simon); }
+.chip.penelope{ background: var(--b-penelope);color: var(--f-penelope); }
+.chip.noschool{ background: var(--b-noschool);color: var(--f-noschool); }
 
-/* Continuation chip — a thin bar showing the trip continues through this day */
+/* Continuation chip — full-thickness bar showing the trip continues through this day */
 .bar-cont {
   display: block;
-  height: 6px;
+  height: 19px;
   border-radius: 0;
   margin: 0 -6px;
 }
@@ -180,11 +186,17 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .bar-cont.music   { background: var(--b-music); }
 .bar-cont.school  { background: var(--b-school); }
 .bar-cont.holiday { background: var(--b-holiday); }
+.bar-cont.simon   { background: var(--b-simon); }
+.bar-cont.penelope{ background: var(--b-penelope); }
+.bar-cont.noschool{ background: var(--b-noschool); }
 
 /* Cell wash — faint tint for multi-day events */
 .cell.wash-trip    { background: var(--w-trip); }
 .cell.wash-visit   { background: var(--w-visit); }
 .cell.wash-school  { background: var(--w-school); }
+.cell.wash-simon   { background: var(--w-simon); }
+.cell.wash-penelope{ background: var(--w-penelope); }
+.cell.wash-noschool{ background: var(--w-noschool); }
 
 .chip.linked { cursor: pointer; transition: transform 0.08s; }
 .chip.linked:active { transform: scale(0.96); }
@@ -195,7 +207,7 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   .cell { min-height: 74px; padding: 4px 5px; gap: 2px; }
   .cell .dn { font-size: 12.5px; }
   .chip { font-size: 9.5px; padding: 2px 6px; }
-  .bar-cont { margin: 0 -5px; height: 5px; }
+  .bar-cont { margin: 0 -5px; height: 16px; }
   .dow-cell { font-size: 9px; padding: 2px 4px; }
 }
 
@@ -203,7 +215,7 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   .cell { min-height: 68px; padding: 3px 4px; }
   .cell .dn { font-size: 11.5px; }
   .chip { font-size: 9px; padding: 2px 5px; }
-  .bar-cont { margin: 0 -4px; height: 4px; }
+  .bar-cont { margin: 0 -4px; height: 15px; }
 }
 
 .foot {
@@ -219,9 +231,9 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 <body>
 
 <header class="title-block">
-  <div class="title">Summer</div>
+  <div class="title">Fall</div>
   <div class="year">2026</div>
-  <div class="range">May 22 — August 31</div>
+  <div class="range">August 1 — December 31</div>
 </header>
 
 <div class="legend wrap">
@@ -230,59 +242,65 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   <div><span class="swatch" style="background:#5DCAA5"></span>Music</div>
   <div><span class="swatch" style="background:#85B7EB"></span>School</div>
   <div><span class="swatch" style="background:#B4B2A9"></span>Holidays</div>
+  <div><span class="swatch" style="background:#F2CD5C"></span>Simon · Wolftrap ES</div>
+  <div><span class="swatch" style="background:#E89ABA"></span>Penelope · HCEP&amp;K</div>
+  <div><span class="swatch" style="background:#D9998A"></span>No school (FCPS)</div>
 </div>
 
 <main class="wrap" id="calendar"></main>
 
-<div class="foot">Summer 2026 · updated live</div>
+<div class="foot">Fall 2026 · updated live</div>
 
 <script>
 // ---------- Data ----------
 const spans = [
-  { label: "Dufords visit · Viva Vienna", from: "2026-05-22", to: "2026-05-25", kind: "visit", url: "https://vivavienna.org/" },
-  { label: "Kyle's wedding · Buffalo, NY", from: "2026-06-04", to: "2026-06-07", kind: "trip", url: "https://www.zola.com/wedding/kyleandmekenna/event" },
-  { label: "Melissa visiting", from: "2026-06-11", to: "2026-06-14", kind: "visit" },
-  { label: "Family vacation · Belgium & Netherlands", from: "2026-06-21", to: "2026-06-30", kind: "trip", url: "https://alexandergiles.github.io/benelux-trip/" },
-  { label: "Lake weekend · Charlotte, NC", from: "2026-07-03", to: "2026-07-05", kind: "trip" },
-  { label: "Grassroots · Trumansburg, NY", from: "2026-07-15", to: "2026-07-19", kind: "trip", url: "https://www.grassrootsfest.org/" },
-  { label: "Gileses in Clayton", from: "2026-07-20", to: "2026-07-27", kind: "trip" },
-  { label: "Steve & Hannah visit", from: "2026-07-31", to: "2026-08-03", kind: "visit" },
+  { label: "Steve & Hannah visit", from: "2026-08-01", to: "2026-08-03", kind: "visit" },
   { label: "Seattle · Becky & Jason wedding", from: "2026-08-14", to: "2026-08-16", kind: "trip", url: "https://www.zola.com/wedding/nissel-campos" },
-  { label: "Back to school", from: "2026-08-24", to: "2026-08-31", kind: "school" },
+  { label: "Grindstone Island · w/ Chris & Liz", from: "2026-09-11", to: "2026-09-14", kind: "trip" },
+  { label: "OBX · w/ Kauders", from: "2026-09-16", to: "2026-09-20", kind: "trip" },
+  { label: "NYC trip", from: "2026-09-25", to: "2026-09-27", kind: "trip" },
+  { label: "Phish · Richmond", from: "2026-10-06", to: "2026-10-07", kind: "trip" },
+  { label: "No School — Thanksgiving", from: "2026-11-25", to: "2026-11-27", kind: "noschool" },
+  { label: "No School — Winter Break", from: "2026-12-21", to: "2026-12-31", kind: "noschool" },
 ];
 
 const singles = [
-  { date: "2026-05-23", label: "Sting · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/052126/" },
-  { date: "2026-05-25", label: "Memorial Day", kind: "holiday" },
-  { date: "2026-06-09", label: "John Prine · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/060926/" },
-  { date: "2026-06-11", label: "Ray Bull · Atlantis", kind: "music" },
-  { date: "2026-06-14", label: "Orville Peck · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/061426/" },
-  { date: "2026-06-17", label: "Last day of school", kind: "school" },
-  { date: "2026-06-19", label: "Juneteenth", kind: "holiday" },
-  { date: "2026-06-20", label: "Simon's birthday party", kind: "holiday" },
-  { date: "2026-06-25", label: "Simon's 7th birthday", kind: "holiday" },
-  { date: "2026-07-01", label: "Donato & Tuttle · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/070126/" },
-  { date: "2026-07-07", label: "Lizzo + NSO · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/070726/" },
-  { date: "2026-07-11", label: "NSO: Little Mermaid · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071126/" },
-  { date: "2026-07-16", label: "Alison Krauss · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071626/" },
-  { date: "2026-07-17", label: "Alison Krauss · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/071626/" },
-  { date: "2026-07-19", label: "Phish · MPP", kind: "music" },
-  { date: "2026-07-22", label: "Tori Amos · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/072226/" },
-  { date: "2026-07-26", label: "Penelope's 3rd birthday", kind: "holiday" },
-  { date: "2026-07-29", label: "Gov't Mule · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/072926/" },
-  { date: "2026-07-30", label: "Jason Isbell · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/073026/" },
   { date: "2026-08-01", label: "Steve & Hannah party", kind: "holiday" },
   { date: "2026-08-10", label: "Steve & Hannah → Taiwan", kind: "holiday" },
+  { date: "2026-08-20", label: "Popsicle playdate 5:30 · Wolftrap", kind: "simon" },
+  { date: "2026-08-21", label: "Open House 11–12 · Wolftrap", kind: "simon" },
   { date: "2026-08-21", label: "Batiste + NSO · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082126/" },
+  { date: "2026-08-24", label: "FIRST day of school · Wolftrap", kind: "simon" },
+  { date: "2026-08-28", label: "PTA Under the Stars 5:00 · Wolftrap", kind: "simon" },
   { date: "2026-08-28", label: "TTB · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082826/" },
   { date: "2026-08-29", label: "TTB · Wolf Trap", kind: "music", url: "https://www.wolftrap.org/show/26filene/082826/" },
+  { date: "2026-09-01", label: "Back to School Night 5:00 · Wolftrap", kind: "simon" },
+  { date: "2026-09-02", label: "BTS Night 7:00 · HCEP&K (parents)", kind: "penelope" },
+  { date: "2026-09-03", label: "Meet & Greet 10:30 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-04", label: "No School", kind: "noschool" },
+  { date: "2026-09-07", label: "No School — Labor Day", kind: "noschool" },
+  { date: "2026-09-08", label: "Opening Day 10:00 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-09", label: "FIRST day · HCEP&K", kind: "penelope" },
+  { date: "2026-09-10", label: "Short day 9–11 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-11", label: "Short day 9–11 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-14", label: "Full days start 9–1 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-21", label: "No School", kind: "noschool" },
+  { date: "2026-09-30", label: "School Pictures · HCEP&K", kind: "penelope" },
+  { date: "2026-10-01", label: "School Pictures · HCEP&K", kind: "penelope" },
+  { date: "2026-10-12", label: "No School", kind: "noschool" },
+  { date: "2026-10-28", label: "Halloween Parade · HCEP&K", kind: "penelope" },
+  { date: "2026-11-02", label: "Penelope: No School", kind: "noschool" },
+  { date: "2026-11-03", label: "No School", kind: "noschool" },
+  { date: "2026-11-04", label: "Simon: No School", kind: "noschool" },
+  { date: "2026-12-18", label: "Christmas Program 10:30 · HCEP&K", kind: "penelope" },
 ];
 
 const months = [
-  { year: 2026, month: 5, name: "May",    range: [22, 31], tag: "final week" },
-  { year: 2026, month: 6, name: "June",   range: [1, 30] },
-  { year: 2026, month: 7, name: "July",   range: [1, 31] },
-  { year: 2026, month: 8, name: "August", range: [1, 31], tag: "Goulds in Europe" },
+  { year: 2026, month: 8,  name: "August",    range: [1, 31], tag: "Goulds in Europe" },
+  { year: 2026, month: 9,  name: "September", range: [1, 30], tag: "school starts" },
+  { year: 2026, month: 10, name: "October",   range: [1, 31] },
+  { year: 2026, month: 11, name: "November",  range: [1, 30], tag: "Thanksgiving" },
+  { year: 2026, month: 12, name: "December",  range: [1, 31], tag: "winter break" },
 ];
 
 const DOW_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
@@ -341,7 +359,7 @@ for (const m of months) {
     // Apply wash for first active span
     if (activeSpans.length > 0) {
       const primary = activeSpans[0];
-      if (primary.kind === "trip" || primary.kind === "visit" || primary.kind === "school") {
+      if (primary.kind === "trip" || primary.kind === "visit" || primary.kind === "school" || primary.kind === "noschool" || primary.kind === "penelope" || primary.kind === "simon") {
         cell.classList.add(`wash-${primary.kind}`);
       }
     }
