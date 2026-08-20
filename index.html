@@ -205,25 +205,121 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .chip.linked { cursor: pointer; transition: transform 0.08s; }
 .chip.linked:active { transform: scale(0.96); }
 
-/* Mobile — tighter uniform grid */
+/* Mobile — tighter uniform grid (tap any cell to open the detail sheet) */
 @media (max-width: 640px) {
   .wrap { padding: 0 6px; }
-  .grid { grid-auto-rows: 88px; gap: 1px; }
-  .cell { padding: 3px 3px; gap: 1px; }
-  .cell .dn { font-size: 11px; margin-bottom: 0; }
-  .chip { font-size: 9px; padding: 2px 4px; line-height: 1.15; border-radius: 6px; }
-  .bar-cont { margin: 0 -3px; height: 13px; }
+  .grid { grid-auto-rows: 78px; gap: 1px; }
+  .cell { padding: 2px 3px; gap: 1px; cursor: pointer; }
+  .cell .dn { font-size: 10px; margin-bottom: 0; }
+  .chip { font-size: 7.5px; padding: 1px 3px; line-height: 1.1; border-radius: 5px; font-weight: 600; }
+  .bar-cont { margin: 0 -3px; height: 11px; }
   .dow-cell { font-size: 9px; padding: 2px 3px; }
 }
 
 @media (max-width: 440px) {
   .wrap { padding: 0 4px; }
-  .grid { grid-auto-rows: 76px; }
+  .grid { grid-auto-rows: 68px; }
   .cell { padding: 2px 2px; }
-  .cell .dn { font-size: 10px; }
-  .chip { font-size: 8.5px; padding: 1px 3px; border-radius: 5px; }
-  .bar-cont { margin: 0 -2px; height: 11px; }
+  .cell .dn { font-size: 9px; }
+  .chip { font-size: 7px; padding: 1px 2px; border-radius: 4px; }
+  .bar-cont { margin: 0 -2px; height: 9px; }
   .dow-cell { font-size: 8px; padding: 1px 2px; }
+}
+
+/* Day detail sheet (bottom sheet) */
+.sheet-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(20, 20, 20, 0.45);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s ease-out;
+  z-index: 100;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: var(--surface);
+  border-radius: 18px 18px 0 0;
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+  box-shadow: 0 -8px 30px rgba(0,0,0,0.15);
+  transform: translateY(100%);
+  transition: transform 0.22s ease-out;
+  z-index: 101;
+  -webkit-overflow-scrolling: touch;
+}
+.sheet-backdrop.open .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--faint);
+  border-radius: 999px;
+  margin: 0 auto 14px;
+}
+.sheet-dow {
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.sheet-title {
+  font-family: Georgia, serif;
+  font-size: 26px;
+  line-height: 1.1;
+  margin: 2px 0 16px;
+}
+.sheet-empty {
+  color: var(--muted);
+  font-size: 15px;
+  padding: 10px 0 20px;
+}
+.sheet-event {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 500;
+  text-decoration: none;
+  color: inherit;
+}
+.sheet-event.linked::after {
+  content: " ↗";
+  font-size: 12px;
+  opacity: 0.6;
+}
+.sheet-event.trip    { background: var(--b-trip);    color: var(--f-trip); }
+.sheet-event.visit   { background: var(--b-visit);   color: var(--f-visit); }
+.sheet-event.music   { background: var(--b-music);   color: var(--f-music); }
+.sheet-event.school  { background: var(--b-school);  color: var(--f-school); }
+.sheet-event.holiday { background: var(--b-holiday); color: var(--f-holiday); }
+.sheet-event.simon   { background: var(--b-simon);   color: var(--f-simon); }
+.sheet-event.penelope{ background: var(--b-penelope);color: var(--f-penelope); }
+.sheet-event.noschool{ background: var(--b-noschool);color: var(--f-noschool); }
+.sheet-close {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border: none;
+  border-radius: 10px;
+  background: var(--faint);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+}
+@media (min-width: 641px) {
+  .sheet {
+    left: 50%; right: auto; bottom: 50%;
+    transform: translate(-50%, calc(50% + 40px));
+    max-width: 460px; width: calc(100% - 40px);
+    border-radius: 18px;
+  }
+  .sheet-backdrop.open .sheet { transform: translate(-50%, 50%); }
 }
 
 .foot {
@@ -257,7 +353,11 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 
 <main class="wrap" id="calendar"></main>
 
-<div class="foot">Fall 2026 · updated live</div>
+<div class="foot">Fall 2026 · tap any day for details</div>
+
+<div class="sheet-backdrop" id="sheet-backdrop">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"></div>
+</div>
 
 <script>
 // ---------- Data ----------
@@ -297,9 +397,8 @@ const singles = [
   { date: "2026-10-01", label: "School Pictures · HCEP&K", kind: "penelope" },
   { date: "2026-10-12", label: "No School", kind: "noschool" },
   { date: "2026-10-28", label: "Halloween Parade · HCEP&K", kind: "penelope" },
-  { date: "2026-11-02", label: "Penelope: No School", kind: "noschool" },
+  { date: "2026-11-02", label: "No School", kind: "noschool" },
   { date: "2026-11-03", label: "No School", kind: "noschool" },
-  { date: "2026-11-04", label: "Simon: No School", kind: "noschool" },
   { date: "2026-12-18", label: "Christmas Program 10:30 · HCEP&K", kind: "penelope" },
 ];
 
@@ -361,6 +460,12 @@ for (const m of months) {
     const cell = document.createElement("div");
     cell.className = "cell";
     const dateStr = iso(d);
+    const dateObj = new Date(d);
+    cell.addEventListener("click", (e) => {
+      // Ignore clicks that originated on a chip link (let the link do its thing)
+      if (e.target.closest("a.chip")) return;
+      openSheet(dateStr, dateObj);
+    });
 
     // Find spans on this day
     const activeSpans = spans.filter(s => dateInRange(dateStr, s.from, s.to));
@@ -420,6 +525,8 @@ function makeChip(label, kind, url) {
     a.target = "_blank";
     a.rel = "noopener";
     a.textContent = label;
+    // don't let chip clicks bubble to the cell (which would open the sheet)
+    a.addEventListener("click", (e) => e.stopPropagation());
     return a;
   }
   const s = document.createElement("span");
@@ -427,6 +534,60 @@ function makeChip(label, kind, url) {
   s.textContent = label;
   return s;
 }
+
+// ---------- Detail sheet ----------
+const sheetBackdrop = document.getElementById("sheet-backdrop");
+const sheet = document.getElementById("sheet");
+
+function eventsForDay(dateStr) {
+  const events = [];
+  for (const s of spans) if (dateInRange(dateStr, s.from, s.to)) {
+    events.push({ label: s.label, kind: s.kind, url: s.url });
+  }
+  for (const e of singles) if (e.date === dateStr) {
+    events.push({ label: e.label, kind: e.kind, url: e.url });
+  }
+  return events;
+}
+
+function openSheet(dateStr, dateObj) {
+  const events = eventsForDay(dateStr);
+  const dow = dateObj.toLocaleDateString("en-US", { weekday: "long" });
+  const title = dateObj.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+  const items = events.length === 0
+    ? `<div class="sheet-empty">Nothing scheduled.</div>`
+    : events.map(ev => {
+        const cls = `sheet-event ${ev.kind}${ev.url ? " linked" : ""}`;
+        const safe = ev.label.replace(/</g, "&lt;");
+        return ev.url
+          ? `<a class="${cls}" href="${ev.url}" target="_blank" rel="noopener">${safe}</a>`
+          : `<div class="${cls}">${safe}</div>`;
+      }).join("");
+
+  sheet.innerHTML = `
+    <div class="sheet-handle"></div>
+    <div class="sheet-dow">${dow}</div>
+    <div class="sheet-title" id="sheet-title">${title}</div>
+    ${items}
+    <button class="sheet-close" type="button">Close</button>
+  `;
+  sheet.querySelector(".sheet-close").addEventListener("click", closeSheet);
+  sheetBackdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeSheet() {
+  sheetBackdrop.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+sheetBackdrop.addEventListener("click", (e) => {
+  if (e.target === sheetBackdrop) closeSheet();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && sheetBackdrop.classList.contains("open")) closeSheet();
+});
 </script>
 
 </body>
