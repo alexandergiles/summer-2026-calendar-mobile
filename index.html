@@ -7,20 +7,21 @@
 <title>Fall 2026 — Family Calendar</title>
 <style>
 :root {
-  --bg: #f7f5f0;
-  --surface: #fff;
-  --ink: #1a1a1a;
-  --muted: #6b6b6b;
-  --faint: #e2e0da;
+  --bg: #F7F4EE;
+  --surface: #FFFFFF;
+  --ink: #1A1A1A;
+  --muted: #6B6B6B;
+  --faint: #DFDCD3;
 
-  --b-trip: #EEEDFE; --f-trip: #3C3489;    --w-trip: #FAF9FE;
-  --b-visit: #FAECE7; --f-visit: #712B13;  --w-visit: #FDF6F3;
-  --b-music: #E1F5EE; --f-music: #085041;
-  --b-school: #E6F1FB; --f-school: #0C447C; --w-school: #F3F8FD;
-  --b-holiday: #F1EFE8; --f-holiday: #444441;
-  --b-simon: #FFF3CC; --f-simon: #7A5B00; --w-simon: #FFFBEF;
-  --b-penelope: #FBE4EE; --f-penelope: #7A1F52; --w-penelope: #FEF6FA;
-  --b-noschool: #F5E4E0; --f-noschool: #7A2E1A; --w-noschool: #FBF1EE;
+  --b-trip: #DDDAF6;     --f-trip: #2A2172;     --w-trip: #F4F3FC;
+  --b-visit: #F8CDB6;    --f-visit: #6E2408;    --w-visit: #FCEEE4;
+  --b-music: #C6EBD3;    --f-music: #0A4934;
+  --b-school: #CFE2F6;   --f-school: #0B3D74;   --w-school: #EEF5FB;
+  --b-holiday: #E5DFD0;  --f-holiday: #453E2E;
+  --b-simon: #FBDE84;    --f-simon: #5A3F00;    --w-simon: #FEF7DE;
+  --b-penelope: #F4BDD1; --f-penelope: #6A1746; --w-penelope: #FCEDF2;
+  --b-noschool: #FBD3A6; --f-noschool: #6D3D06; --w-noschool: #FDF1DF;
+  --b-sports: #F1B9C0;   --f-sports: #78081C;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -124,11 +125,11 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   grid-auto-rows: 112px;
-  gap: 1px;
-  background: var(--faint);
+  gap: 0;
   border: 0.5px solid var(--faint);
 }
 
+/* Dividers via inset box-shadow so bar-cont children paint above the divider line and connect across cells */
 .cell {
   background: var(--surface);
   padding: 4px 5px;
@@ -138,8 +139,9 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  box-shadow: inset -0.5px -0.5px 0 var(--faint);
 }
-.cell.blank { background: transparent; }
+.cell.blank { background: transparent; box-shadow: none; }
 
 .cell .dn {
   font-family: Georgia, serif;
@@ -159,11 +161,49 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   border-radius: 8px;
   color: inherit;
   text-decoration: none;
-  white-space: normal;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   max-width: 100%;
 }
+
+/* Invisible placeholder that reserves a lane slot so multi-day bars stay on the same row across days */
+.lane-spacer {
+  height: 18px;
+  margin: 0 -5px;
+  flex-shrink: 0;
+}
+
+/* Unified span segment — edge-to-edge, rounds only at true start/end of the visible segment, so multi-day spans read as one continuous shape across cells */
+.span-seg {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 0 -5px;
+  padding: 0 8px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.span-seg.round-l { border-top-left-radius: 999px; border-bottom-left-radius: 999px; }
+.span-seg.round-r { border-top-right-radius: 999px; border-bottom-right-radius: 999px; }
+.span-seg.trip    { background: var(--b-trip);     color: var(--f-trip); }
+.span-seg.visit   { background: var(--b-visit);    color: var(--f-visit); }
+.span-seg.music   { background: var(--b-music);    color: var(--f-music); }
+.span-seg.school  { background: var(--b-school);   color: var(--f-school); }
+.span-seg.holiday { background: var(--b-holiday);  color: var(--f-holiday); }
+.span-seg.simon   { background: var(--b-simon);    color: var(--f-simon); }
+.span-seg.penelope{ background: var(--b-penelope); color: var(--f-penelope); }
+.span-seg.noschool{ background: var(--b-noschool); color: var(--f-noschool); }
+.span-seg.sports  { background: var(--b-sports);   color: var(--f-sports); }
+.span-seg.linked  { cursor: pointer; transition: transform 0.08s; }
+.span-seg.linked:active { transform: scale(0.98); }
 
 .chip.trip    { background: var(--b-trip);    color: var(--f-trip); }
 .chip.visit   { background: var(--b-visit);   color: var(--f-visit); }
@@ -173,6 +213,7 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .chip.simon   { background: var(--b-simon);   color: var(--f-simon); }
 .chip.penelope{ background: var(--b-penelope);color: var(--f-penelope); }
 .chip.noschool{ background: var(--b-noschool);color: var(--f-noschool); }
+.chip.sports  { background: var(--b-sports);  color: var(--f-sports); }
 
 /* Continuation chip — full-thickness bar showing the trip continues through this day */
 .bar-cont {
@@ -193,6 +234,7 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .bar-cont.simon   { background: var(--b-simon); }
 .bar-cont.penelope{ background: var(--b-penelope); }
 .bar-cont.noschool{ background: var(--b-noschool); }
+.bar-cont.sports  { background: var(--b-sports); }
 
 /* Cell wash — faint tint for multi-day events */
 .cell.wash-trip    { background: var(--w-trip); }
@@ -208,11 +250,13 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 /* Mobile — tighter uniform grid (tap any cell to open the detail sheet) */
 @media (max-width: 640px) {
   .wrap { padding: 0 6px; }
-  .grid { grid-auto-rows: 78px; gap: 1px; }
+  .grid { grid-auto-rows: 78px; gap: 0; }
   .cell { padding: 2px 3px; gap: 1px; cursor: pointer; }
   .cell .dn { font-size: 10px; margin-bottom: 0; }
   .chip { font-size: 7.5px; padding: 1px 3px; line-height: 1.1; border-radius: 5px; font-weight: 600; }
   .bar-cont { margin: 0 -3px; height: 11px; }
+  .lane-spacer { margin: 0 -3px; height: 11px; }
+  .span-seg { height: 11px; margin: 0 -3px; padding: 0 4px; font-size: 7.5px; font-weight: 600; line-height: 1.1; }
   .dow-cell { font-size: 9px; padding: 2px 3px; }
 }
 
@@ -223,6 +267,8 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
   .cell .dn { font-size: 9px; }
   .chip { font-size: 7px; padding: 1px 2px; border-radius: 4px; }
   .bar-cont { margin: 0 -2px; height: 9px; }
+  .lane-spacer { margin: 0 -2px; height: 9px; }
+  .span-seg { height: 9px; margin: 0 -2px; padding: 0 3px; font-size: 7px; }
   .dow-cell { font-size: 8px; padding: 1px 2px; }
 }
 
@@ -298,6 +344,7 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 .sheet-event.simon   { background: var(--b-simon);   color: var(--f-simon); }
 .sheet-event.penelope{ background: var(--b-penelope);color: var(--f-penelope); }
 .sheet-event.noschool{ background: var(--b-noschool);color: var(--f-noschool); }
+.sheet-event.sports  { background: var(--b-sports);  color: var(--f-sports); }
 .sheet-close {
   display: block;
   width: 100%;
@@ -337,18 +384,19 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 <header class="title-block">
   <div class="title">Fall</div>
   <div class="year">2026</div>
-  <div class="range">August 1 — December 31</div>
+  <div class="range">September 1 — December 31</div>
 </header>
 
 <div class="legend wrap">
-  <div><span class="swatch" style="background:#AFA9EC"></span>Trips</div>
-  <div><span class="swatch" style="background:#F0997B"></span>Visitors</div>
-  <div><span class="swatch" style="background:#5DCAA5"></span>Music</div>
-  <div><span class="swatch" style="background:#85B7EB"></span>School</div>
-  <div><span class="swatch" style="background:#B4B2A9"></span>Holidays</div>
-  <div><span class="swatch" style="background:#F2CD5C"></span>Simon · Wolftrap ES</div>
-  <div><span class="swatch" style="background:#E89ABA"></span>Penelope · HCEP&amp;K</div>
-  <div><span class="swatch" style="background:#D9998A"></span>No school (FCPS)</div>
+  <div><span class="swatch" style="background:var(--b-trip)"></span>Trips</div>
+  <div><span class="swatch" style="background:var(--b-visit)"></span>Visitors</div>
+  <div><span class="swatch" style="background:var(--b-music)"></span>Music</div>
+  <div><span class="swatch" style="background:var(--b-school)"></span>School</div>
+  <div><span class="swatch" style="background:var(--b-holiday)"></span>Holidays</div>
+  <div><span class="swatch" style="background:var(--b-sports)"></span>Bills</div>
+  <div><span class="swatch" style="background:var(--b-simon)"></span>Simon · Wolftrap ES</div>
+  <div><span class="swatch" style="background:var(--b-penelope)"></span>Penelope · HCEP&amp;K</div>
+  <div><span class="swatch" style="background:var(--b-noschool)"></span>No school (FCPS)</div>
 </div>
 
 <main class="wrap" id="calendar"></main>
@@ -364,10 +412,17 @@ header.title-block { text-align: center; padding: 28px 16px 8px; }
 const spans = [
   { label: "Steve & Hannah visit", from: "2026-08-01", to: "2026-08-03", kind: "visit" },
   { label: "Seattle · Becky & Jason wedding", from: "2026-08-14", to: "2026-08-16", kind: "trip", url: "https://www.zola.com/wedding/nissel-campos" },
-  { label: "Grindstone Island · w/ Chris & Liz", from: "2026-09-11", to: "2026-09-14", kind: "trip" },
+  { label: "Chris & Liz visit", from: "2026-09-04", to: "2026-09-07", kind: "visit" },
+  { label: "Grindstone Island · with Chris and Liz", from: "2026-09-11", to: "2026-09-14", kind: "trip" },
   { label: "OBX · w/ Kauders", from: "2026-09-16", to: "2026-09-20", kind: "trip" },
   { label: "NYC trip", from: "2026-09-25", to: "2026-09-27", kind: "trip" },
+  { label: "Becky & Jason visit", from: "2026-10-05", to: "2026-10-08", kind: "visit" },
   { label: "Phish · Richmond", from: "2026-10-06", to: "2026-10-07", kind: "trip" },
+  { label: "Alex · Germany", from: "2026-10-11", to: "2026-10-16", kind: "trip" },
+  { label: "Dufords in town", from: "2026-10-15", to: "2026-10-22", kind: "visit" },
+  { label: "Alex & Caresse · Paris", from: "2026-10-16", to: "2026-10-18", kind: "trip" },
+  { label: "Alex · San Francisco", from: "2026-11-17", to: "2026-11-18", kind: "trip" },
+  { label: "Buffalo", from: "2026-11-21", to: "2026-11-29", kind: "trip" },
   { label: "No School — Thanksgiving", from: "2026-11-25", to: "2026-11-27", kind: "noschool" },
   { label: "No School — Winter Break", from: "2026-12-21", to: "2026-12-31", kind: "noschool" },
 ];
@@ -392,18 +447,35 @@ const singles = [
   { date: "2026-09-10", label: "Short day 9–11 · HCEP&K", kind: "penelope" },
   { date: "2026-09-11", label: "Short day 9–11 · HCEP&K", kind: "penelope" },
   { date: "2026-09-14", label: "Full days start 9–1 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-16", label: "Driving, depart 1 pm", kind: "trip" },
   { date: "2026-09-21", label: "No School", kind: "noschool" },
   { date: "2026-09-30", label: "School Pictures · HCEP&K", kind: "penelope" },
   { date: "2026-10-01", label: "School Pictures · HCEP&K", kind: "penelope" },
+  { date: "2026-10-08", label: "Return from RVA", kind: "trip" },
   { date: "2026-10-12", label: "No School", kind: "noschool" },
   { date: "2026-10-28", label: "Halloween Parade · HCEP&K", kind: "penelope" },
+  { date: "2026-10-31", label: "Halloween", kind: "holiday" },
   { date: "2026-11-02", label: "No School", kind: "noschool" },
   { date: "2026-11-03", label: "No School", kind: "noschool" },
   { date: "2026-12-18", label: "Christmas Program 10:30 · HCEP&K", kind: "penelope" },
+  { date: "2026-09-13", label: "Bills @ Texans · 1:00p", kind: "sports" },
+  { date: "2026-09-17", label: "Bills vs Lions · 8:15p", kind: "sports" },
+  { date: "2026-09-27", label: "Bills vs Chargers · 1:00p", kind: "sports" },
+  { date: "2026-10-04", label: "Bills vs Patriots · 1:00p", kind: "sports" },
+  { date: "2026-10-12", label: "Bills @ Rams · 8:15p", kind: "sports" },
+  { date: "2026-10-18", label: "Bills @ Raiders · 4:25p", kind: "sports" },
+  { date: "2026-11-01", label: "Bills vs Ravens · 1:00p", kind: "sports" },
+  { date: "2026-11-09", label: "Bills @ Vikings · 8:15p", kind: "sports" },
+  { date: "2026-11-15", label: "Bills @ Jets · 1:00p", kind: "sports" },
+  { date: "2026-11-22", label: "Bills vs Dolphins · 1:00p", kind: "sports" },
+  { date: "2026-11-26", label: "Bills vs Chiefs · 8:20p", kind: "sports" },
+  { date: "2026-12-06", label: "Bills @ Patriots · 4:25p", kind: "sports" },
+  { date: "2026-12-13", label: "Bills @ Packers · 8:20p", kind: "sports" },
+  { date: "2026-12-19", label: "Bills vs Bears · 8:20p", kind: "sports" },
+  { date: "2026-12-25", label: "Bills @ Broncos · 4:30p", kind: "sports" },
 ];
 
 const months = [
-  { year: 2026, month: 8,  name: "August",    range: [1, 31], tag: "Goulds in Europe" },
   { year: 2026, month: 9,  name: "September", range: [1, 30], tag: "school starts" },
   { year: 2026, month: 10, name: "October",   range: [1, 31] },
   { year: 2026, month: 11, name: "November",  range: [1, 30], tag: "Thanksgiving" },
@@ -418,6 +490,31 @@ function iso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2
 function dateInRange(dateStr, fromStr, toStr) { return dateStr >= fromStr && dateStr <= toStr; }
 
 const root = document.getElementById("calendar");
+
+// Assign a stable lane to each span (greedy first-fit) so multi-day bars keep the same row across days.
+const sortedSpans = [...spans].sort((a, b) => a.from.localeCompare(b.from));
+const laneEnd = [];
+for (const s of sortedSpans) {
+  let lane = 0;
+  while (lane < laneEnd.length && laneEnd[lane] >= s.from) lane++;
+  s.lane = lane;
+  if (lane === laneEnd.length) laneEnd.push(s.to);
+  else laneEnd[lane] = s.to;
+}
+function weekBounds(d) {
+  const start = new Date(d);
+  start.setDate(d.getDate() - d.getDay());
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6);
+  return [iso(start), iso(end)];
+}
+function maxLaneInWeek(ws, we) {
+  let max = -1;
+  for (const s of spans) {
+    if (s.from <= we && s.to >= ws && s.lane > max) max = s.lane;
+  }
+  return max;
+}
 
 for (const m of months) {
   const section = document.createElement("section");
@@ -488,19 +585,35 @@ for (const m of months) {
     dn.textContent = d.getDate();
     cell.appendChild(dn);
 
-    // Render spans — full label on first day / first day of week; continuation bar otherwise
-    for (const s of activeSpans) {
-      const isFirstOfSpan = dateStr === s.from;
-      const isFirstOfWeek = d.getDay() === 0;
-      if (isFirstOfSpan || isFirstOfWeek) {
-        const chip = makeChip(s.label, s.kind, s.url);
-        cell.appendChild(chip);
+    // Render lane slots — one continuous segment per span, rounded only at its true start/end so multi-day spans read as one shape.
+    const [ws, we] = weekBounds(d);
+    const maxLane = maxLaneInWeek(ws, we);
+    for (let lane = 0; lane <= maxLane; lane++) {
+      const s = activeSpans.find(x => x.lane === lane);
+      if (s) {
+        const isFirstOfSpan = dateStr === s.from;
+        const isFirstOfWeek = d.getDay() === 0;
+        const isLastOfSpan = dateStr === s.to;
+        const isLastOfWeek = d.getDay() === 6;
+        const showLabel = isFirstOfSpan || isFirstOfWeek;
+        const useLink = showLabel && !!s.url;
+        const el = document.createElement(useLink ? "a" : "div");
+        el.className = `span-seg ${s.kind}`;
+        if (isFirstOfSpan || isFirstOfWeek) el.classList.add("round-l");
+        if (isLastOfSpan || isLastOfWeek) el.classList.add("round-r");
+        if (showLabel) el.textContent = s.label;
+        if (useLink) {
+          el.href = s.url;
+          el.target = "_blank";
+          el.rel = "noopener";
+          el.classList.add("linked");
+          el.addEventListener("click", (e) => e.stopPropagation());
+        }
+        cell.appendChild(el);
       } else {
-        const bar = document.createElement("div");
-        bar.className = `bar-cont ${s.kind}`;
-        // mark the last day of span for rounded end
-        if (dateStr === s.to) bar.classList.add("last");
-        cell.appendChild(bar);
+        const spacer = document.createElement("div");
+        spacer.className = "lane-spacer";
+        cell.appendChild(spacer);
       }
     }
 
